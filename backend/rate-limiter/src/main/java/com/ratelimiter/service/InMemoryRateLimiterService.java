@@ -4,17 +4,14 @@ import com.ratelimiter.config.RateLimiterProperties;
 import com.ratelimiter.ratelimit.RateLimitResult;
 import com.ratelimiter.ratelimit.TokenBucket;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
 /**
- * Thread-safe, single-instance in-memory rate limiter backed by ConcurrentHashMap.
- * Temporary for Phase 4; will be replaced by a Redis-backed implementation in Phase 5.
+ * Legacy single-instance in-memory rate limiter (inactive since Phase 5 Redis migration).
  */
-@Service
 public class InMemoryRateLimiterService implements RateLimiterService {
 
     private final RateLimiterProperties properties;
