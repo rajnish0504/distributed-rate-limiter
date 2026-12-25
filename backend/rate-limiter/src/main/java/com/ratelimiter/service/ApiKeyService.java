@@ -11,6 +11,9 @@ import com.ratelimiter.repository.ApiKeyRepository;
 import com.ratelimiter.repository.CustomerRepository;
 import com.ratelimiter.util.ApiKeyUtils;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ApiKeyService {
+
+    private static final Logger log = LoggerFactory.getLogger(ApiKeyService.class);
 
     private final ApiKeyRepository apiKeyRepository;
     private final CustomerRepository customerRepository;
@@ -74,21 +79,40 @@ public class ApiKeyService {
      */
     @Transactional(readOnly = true)
     public ApiKey validateApiKey(String rawApiKey) {
-        if (rawApiKey == null || rawApiKey.isBlank()) {
-            throw new InvalidApiKeyException("API key is missing");
+        long startNanos = System.nanoTime();
+        long dbLookupNanos = 0L;
+        try {
+            if (rawApiKey == null || rawApiKey.isBlank()) {
+                throw new InvalidApiKeyException("API key is missing");
+            }
+
+            String keyHash = ApiKeyUtils.hashKey(rawApiKey.trim());
+            long dbStartNanos = System.nanoTime();
+            ApiKey apiKey;
+            try {
+                apiKey = apiKeyRepository.findByKeyHash(keyHash)
+                        .orElseThrow(() -> new InvalidApiKeyException("Invalid API key"));
+            } finally {
+                dbLookupNanos = System.nanoTime() - dbStartNanos;
+            }
+
+            if (!apiKey.isActive()) {
+                throw new InvalidApiKeyException("API key is inactive");
+            }
+
+            // Touch customer id while transaction is open so callers can access it safely
+            apiKey.getCustomer().getId();
+            return apiKey;
+        } finally {
+            String reqId = MDC.get("reqId");
+            double totalMs = (System.nanoTime() - startNanos) / 1_000_000.0;
+            double dbMs = dbLookupNanos / 1_000_000.0;
+            log.info("PERF [reqId={} thread={}] ApiKeyService.validateApiKey (inside @Transactional): validateApiKeyBodyMs={} ms, dbLookupMs={} ms",
+                    reqId != null ? reqId : "n/a",
+                    Thread.currentThread().getName(),
+                    String.format("%.2f", totalMs),
+                    String.format("%.2f", dbMs));
         }
-
-        String keyHash = ApiKeyUtils.hashKey(rawApiKey.trim());
-        ApiKey apiKey = apiKeyRepository.findByKeyHash(keyHash)
-                .orElseThrow(() -> new InvalidApiKeyException("Invalid API key"));
-
-        if (!apiKey.isActive()) {
-            throw new InvalidApiKeyException("API key is inactive");
-        }
-
-        // Touch customer id while transaction is open so callers can access it safely
-        apiKey.getCustomer().getId();
-        return apiKey;
     }
 
     @Transactional(readOnly = true)
