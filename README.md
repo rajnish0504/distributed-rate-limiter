@@ -96,9 +96,21 @@ docker start rate-limiter-redis
 docker start rate-limiter-nginx
 ```
 
-### 2. Start Backend Instances
+### 2. Configure Database Environment Variables
 
-Open three separate PowerShell terminals.
+`application.properties` reads MySQL credentials from environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). Set them in your PowerShell session before starting the backend instances:
+
+```powershell
+$env:DB_URL = "jdbc:mysql://localhost:3306/rate_limiter?createDatabaseIfNotExist=true"
+$env:DB_USERNAME = "your_mysql_username"
+$env:DB_PASSWORD = "your_mysql_password"
+```
+
+> Never commit real credentials or `.env` files to Git.
+
+### 3. Start Backend Instances
+
+Open three separate PowerShell terminals (with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` set in each).
 
 Navigate to:
 
@@ -126,7 +138,7 @@ mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8082"
 mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8083"
 ```
 
-Ensure MySQL is running and the database configuration is correct.
+Ensure MySQL is running before starting the instances.
 
 ## API Usage
 
