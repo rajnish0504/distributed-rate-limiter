@@ -1,238 +1,131 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Distributed Rate Limiter — AI Chat History</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            max-width: 960px;
-            margin: 40px auto;
-            padding: 0 20px;
-            color: #222;
-        }
-
-        h1,
-        h2 {
-            color: #17365d;
-        }
-
-        .note {
-            background: #fff7df;
-            border-left: 4px solid #d6a323;
-            padding: 12px 16px;
-        }
-
-        .section {
-            border-bottom: 1px solid #ddd;
-            padding: 14px 0;
-        }
-
-        code {
-            background: #f2f2f2;
-            padding: 2px 5px;
-            border-radius: 4px;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin: 12px 0;
-        }
-
-        th,
-        td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-
-        th {
-            background: #f3f6fa;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed Rate Limiter — AI Chat History</title>
+<style>
+  body { font-family: Arial, sans-serif; line-height: 1.6; max-width: 960px; margin: 40px auto; padding: 0 20px; color: #222; }
+  h1, h2 { color: #17365d; }
+  .note { background: #fff7df; border-left: 4px solid #d6a323; padding: 12px 16px; }
+  .section { border-bottom: 1px solid #ddd; padding: 14px 0; }
+  code { background: #f2f2f2; padding: 2px 5px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+  th { background: #f3f6fa; }
+</style>
 </head>
-
 <body>
-    <h1>Distributed Rate Limiter — AI Chat History</h1>
-    <p><strong>Project:</strong> 100M/Min Distributed Rate Limiter take-home system-design challenge</p>
-    <p><strong>Purpose:</strong> A curated record of the important project discussions, implementation decisions,
-        debugging lessons, and test outcomes.</p>
-    <div class="note">
-        <strong>Important:</strong> This is a reconstructed project summary, not an export or verbatim transcript of the
-        original ChatGPT conversations. Original transcripts can be added later when the account export is available.
-    </div>
+<h1>Distributed Rate Limiter — AI Chat History</h1>
+<p><strong>Project:</strong> 100M/Min Distributed Rate Limiter take-home system-design challenge</p>
+<p><strong>Purpose:</strong> A curated record of the important project discussions, implementation decisions, debugging lessons, and test outcomes.</p>
+<div class="note">
+<strong>Important:</strong> This is a reconstructed project summary, not an export or verbatim transcript of the original ChatGPT conversations. Original transcripts can be added later when the account export is available.
+</div>
 
-    <div class="section">
-        <h2>1. Project goal and technology choices</h2>
-        <ul>
-            <li>Build a distributed API rate limiter with a design target of 100 million requests per minute.</li>
-            <li>Use Java 17 and Spring Boot for the backend.</li>
-            <li>Use Redis as shared state for token-bucket counters, MySQL for API-key data, and NGINX as the reverse
-                proxy/load balancer.</li>
-            <li>Use Docker for Redis and NGINX, and k6 for load testing.</li>
-            <li>Keep the distinction clear between the intended scale target and the throughput actually measured on the
-                local development machine.</li>
-        </ul>
-    </div>
+<div class="section">
+<h2>1. Project goal and technology choices</h2>
+<ul>
+<li>Build a distributed API rate limiter with a design target of 100 million requests per minute.</li>
+<li>Use Java 17 and Spring Boot for the backend.</li>
+<li>Use Redis as shared state for token-bucket counters, MySQL for API-key data, and NGINX as the reverse proxy/load balancer.</li>
+<li>Use Docker for Redis and NGINX, and k6 for load testing.</li>
+<li>Keep the distinction clear between the intended scale target and the throughput actually measured on the local development machine.</li>
+</ul>
+</div>
 
-    <div class="section">
-        <h2>2. High-level architecture</h2>
-        <ul>
-            <li>NGINX listens on host port <code>8088</code> and distributes requests across backend instances on ports
-                <code>8081</code>, <code>8082</code>, and <code>8083</code>.
-            </li>
-            <li>All backend instances share the same Redis instance so rate-limit state is consistent across application
-                instances.</li>
-            <li>MySQL stores API-key information.</li>
-            <li>The rate limiter uses a Redis Lua script to perform token-bucket operations atomically.</li>
-            <li>The configured bucket capacity is 20 tokens, with a refill rate of 100 tokens per minute.</li>
-        </ul>
-    </div>
+<div class="section">
+<h2>2. High-level architecture</h2>
+<ul>
+<li>NGINX listens on host port <code>8088</code> and distributes requests across backend instances on ports <code>8081</code>, <code>8082</code>, and <code>8083</code>.</li>
+<li>All backend instances share the same Redis instance so rate-limit state is consistent across application instances.</li>
+<li>MySQL stores API-key information.</li>
+<li>The rate limiter uses a Redis Lua script to perform token-bucket operations atomically.</li>
+<li>The configured bucket capacity is 20 tokens, with a refill rate of 100 tokens per minute.</li>
+</ul>
+</div>
 
-    <div class="section">
-        <h2>3. Implementation and learning topics</h2>
-        <ul>
-            <li>Created and configured the Spring Boot Maven backend.</li>
-            <li>Connected the application to MySQL and Redis.</li>
-            <li>Implemented API-key-based request validation and rate limiting.</li>
-            <li>Reviewed the Redis rate-limiter service and the Lua script used for atomic token updates.</li>
-            <li>Configured multiple backend instances and NGINX round-robin routing.</li>
-            <li>Added request timing and Actuator metrics to help observe application behaviour.</li>
-            <li>Reviewed NGINX access logs, upstream status, request time, and upstream response time.</li>
-        </ul>
-    </div>
+<div class="section">
+<h2>3. Implementation and learning topics</h2>
+<ul>
+<li>Created and configured the Spring Boot Maven backend.</li>
+<li>Connected the application to MySQL and Redis.</li>
+<li>Implemented API-key-based request validation and rate limiting.</li>
+<li>Reviewed the Redis rate-limiter service and the Lua script used for atomic token updates.</li>
+<li>Configured multiple backend instances and NGINX round-robin routing.</li>
+<li>Added request timing and Actuator metrics to help observe application behaviour.</li>
+<li>Reviewed NGINX access logs, upstream status, request time, and upstream response time.</li>
+</ul>
+</div>
 
-    <div class="section">
-        <h2>4. Load balancing observations</h2>
-        <ul>
-            <li>A 100-request sequential check distributed requests almost evenly: 33 to instance 8081, 34 to 8082, and
-                33 to 8083.</li>
-            <li>HTTP 429 responses were expected when the token bucket was exhausted; they represent rate limiting, not
-                backend transport failures.</li>
-            <li>With three instances, requests continued to be served through NGINX when one backend instance was
-                stopped.</li>
-        </ul>
-    </div>
+<div class="section">
+<h2>4. Load balancing observations</h2>
+<ul>
+<li>A 100-request sequential check distributed requests almost evenly: 33 to instance 8081, 34 to 8082, and 33 to 8083.</li>
+<li>HTTP 429 responses were expected when the token bucket was exhausted; they represent rate limiting, not backend transport failures.</li>
+<li>With three instances, requests continued to be served through NGINX when one backend instance was stopped.</li>
+</ul>
+</div>
 
-    <div class="section">
-        <h2>5. Local load-test results</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Metric</th>
-                    <th>Recorded result</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Total requests</td>
-                    <td>22,080</td>
-                </tr>
-                <tr>
-                    <td>Throughput</td>
-                    <td>217.27 requests/second</td>
-                </tr>
-                <tr>
-                    <td>Average request duration</td>
-                    <td>14.17 ms</td>
-                </tr>
-                <tr>
-                    <td>Median request duration</td>
-                    <td>8.08 ms</td>
-                </tr>
-                <tr>
-                    <td>90th percentile</td>
-                    <td>10.71 ms</td>
-                </tr>
-                <tr>
-                    <td>95th percentile</td>
-                    <td>12.51 ms</td>
-                </tr>
-                <tr>
-                    <td>Maximum virtual users</td>
-                    <td>99</td>
-                </tr>
-                <tr>
-                    <td>Timed-out requests</td>
-                    <td>2</td>
-                </tr>
-            </tbody>
-        </table>
-        <p>Two requests reached the 60-second client timeout. NGINX logged these as status 499 with no upstream HTTP
-            status. This establishes that the client closed the requests before NGINX received an upstream response; it
-            does not establish the precise root cause.</p>
-        <p><strong>Scale disclaimer:</strong> The local benchmark is approximately 217 requests/second (about 13,000
-            requests/minute). It does not validate 100 million requests/minute. That remains the design target, not a
-            demonstrated local capacity result.</p>
-    </div>
+<div class="section">
+<h2>5. Local load-test results</h2>
+<table>
+<thead><tr><th>Metric</th><th>Recorded result</th></tr></thead>
+<tbody>
+<tr><td>Total requests</td><td>22,080</td></tr>
+<tr><td>Throughput</td><td>217.27 requests/second</td></tr>
+<tr><td>Average request duration</td><td>14.17 ms</td></tr>
+<tr><td>Median request duration</td><td>8.08 ms</td></tr>
+<tr><td>90th percentile</td><td>10.71 ms</td></tr>
+<tr><td>95th percentile</td><td>12.51 ms</td></tr>
+<tr><td>Maximum virtual users</td><td>99</td></tr>
+<tr><td>Timed-out requests</td><td>2</td></tr>
+</tbody>
+</table>
+<p>Two requests reached the 60-second client timeout. NGINX logged these as status 499 with no upstream HTTP status. This establishes that the client closed the requests before NGINX received an upstream response; it does not establish the precise root cause.</p>
+<p><strong>Scale disclaimer:</strong> The local benchmark is approximately 217 requests/second (about 13,000 requests/minute). It does not validate 100 million requests/minute. That remains the design target, not a demonstrated local capacity result.</p>
+</div>
 
-    <div class="section">
-        <h2>6. Failure and recovery tests</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Scenario</th>
-                    <th>Observed result</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Redis stopped</td>
-                    <td>API returned HTTP 503; the application failed closed.</td>
-                </tr>
-                <tr>
-                    <td>Redis restarted</td>
-                    <td>API returned HTTP 200 again without restarting the backend.</td>
-                </tr>
-                <tr>
-                    <td>Backend instance 8082 stopped</td>
-                    <td>10 requests through NGINX succeeded using the remaining instances.</td>
-                </tr>
-                <tr>
-                    <td>Backend instance 8082 restarted</td>
-                    <td>Restart command was run; instance recovery was treated as completed.</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+<div class="section">
+<h2>6. Failure and recovery tests</h2>
+<table>
+<thead><tr><th>Scenario</th><th>Observed result</th></tr></thead>
+<tbody>
+<tr><td>Redis stopped</td><td>API returned HTTP 503; the application failed closed.</td></tr>
+<tr><td>Redis restarted</td><td>API returned HTTP 200 again without restarting the backend.</td></tr>
+<tr><td>Backend instance 8082 stopped</td><td>10 requests through NGINX succeeded using the remaining instances.</td></tr>
+<tr><td>Backend instance 8082 restarted</td><td>Restart command was run; instance recovery was treated as completed.</td></tr>
+</tbody>
+</table>
+</div>
 
-    <div class="section">
-        <h2>7. Monitoring and diagnostic lessons</h2>
-        <ul>
-            <li>NGINX logs expose the selected upstream, HTTP status, request duration, and upstream response duration.
-            </li>
-            <li>HTTP 499 means the client closed the request before NGINX could return a response.</li>
-            <li>HTTP 429 is the expected response when the rate limit is exceeded.</li>
-            <li>HTTP 503 during Redis unavailability reflects the configured fail-closed behaviour.</li>
-            <li>Actuator metrics and JVM/thread observations were used during local performance investigation.</li>
-        </ul>
-    </div>
+<div class="section">
+<h2>7. Monitoring and diagnostic lessons</h2>
+<ul>
+<li>NGINX logs expose the selected upstream, HTTP status, request duration, and upstream response duration.</li>
+<li>HTTP 499 means the client closed the request before NGINX could return a response.</li>
+<li>HTTP 429 is the expected response when the rate limit is exceeded.</li>
+<li>HTTP 503 during Redis unavailability reflects the configured fail-closed behaviour.</li>
+<li>Actuator metrics and JVM/thread observations were used during local performance investigation.</li>
+</ul>
+</div>
 
-    <div class="section">
-        <h2>8. Documentation completed</h2>
-        <ul>
-            <li><code>docs/architecture.md</code> — architecture, request flow, components, and scale caveat.</li>
-            <li><code>docs/design-decisions.md</code> — rationale for the algorithm, Redis, MySQL, NGINX, Lua atomicity,
-                and failure policy.</li>
-            <li><code>README.md</code> — project overview, setup, API usage, test results, monitoring, and documentation
-                links.</li>
-        </ul>
-    </div>
+<div class="section">
+<h2>8. Documentation completed</h2>
+<ul>
+<li><code>docs/architecture.md</code> — architecture, request flow, components, and scale caveat.</li>
+<li><code>docs/design-decisions.md</code> — rationale for the algorithm, Redis, MySQL, NGINX, Lua atomicity, and failure policy.</li>
+<li><code>README.md</code> — project overview, setup, API usage, test results, monitoring, and documentation links.</li>
+</ul>
+</div>
 
-    <div class="section">
-        <h2>9. Remaining final-review items</h2>
-        <ul>
-            <li>Review Git status and confirm the expected project files are present.</li>
-            <li>Check that local credentials and API secrets are not committed. Move local passwords to environment
-                variables before publishing.</li>
-            <li>When the official ChatGPT export becomes available, optionally add selected original transcripts to this
-                folder.</li>
-        </ul>
-    </div>
+<div class="section">
+<h2>9. Remaining final-review items</h2>
+<ul>
+<li>Review Git status and confirm the expected project files are present.</li>
+<li>Check that local credentials and API secrets are not committed. Move local passwords to environment variables before publishing.</li>
+<li>When the official ChatGPT export becomes available, optionally add selected original transcripts to this folder.</li>
+</ul>
+</div>
 </body>
-
 </html>
