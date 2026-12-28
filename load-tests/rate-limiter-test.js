@@ -5,10 +5,9 @@ import { Counter } from 'k6/metrics';
 // ============================================================
 // Test Configuration (easy to adjust)
 // ============================================================
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:8088';
 const TEST_ENDPOINT = `${BASE_URL}/api/v1/test`;
 const API_KEY = __ENV.API_KEY;
-
 // Treat both 200 (allowed) and 429 (rate-limited) as expected HTTP statuses
 // so k6's built-in http_req_failed metric only flags real errors (e.g., 401, 500, 503).
 http.setResponseCallback(http.expectedStatuses(200, 429));
