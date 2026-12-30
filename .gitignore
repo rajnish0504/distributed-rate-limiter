@@ -32,3 +32,6 @@ logs/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Database backups
+/backend/rate-limiter/rate_limiter_db_backup.sql

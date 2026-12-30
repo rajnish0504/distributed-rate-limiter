@@ -1,5 +1,7 @@
 # Distributed Rate Limiter – System Architecture
 
+[![Architecture diagram of rajnish0504/distributed-rate-limiter](https://gitdiagram.com/rajnish0504/distributed-rate-limiter/diagram.png)](https://gitdiagram.com/rajnish0504/distributed-rate-limiter?utm_source=readme&utm_medium=picture)
+
 ## 1. Overview
 
 The Distributed Rate Limiter is a Java-based system designed to control API request traffic across multiple backend instances.
